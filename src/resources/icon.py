@@ -20,7 +20,7 @@ class Ui_MainWindow(object):
         self.label = QtWidgets.QLabel(self.centralwidget)
         self.label.setGeometry(QtCore.QRect(10, 10, 241, 181))
         self.label.setText("")
-        self.label.setPixmap(QtGui.QPixmap("note.png"))
+        self.label.setPixmap(QtGui.QPixmap("resources/note.svg"))
         self.label.setObjectName("label")
         MainWindow.setCentralWidget(self.centralwidget)
 
