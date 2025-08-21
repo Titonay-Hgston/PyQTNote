@@ -32,6 +32,7 @@ def create_tray_icon(app, notes):
             border: 1px solid #ccc;
             border-radius: 5px;
             padding: 5px;
+            font-size: 18px;  /* 调整字体大小 */
         }
         QMenu::item {
             padding: 5px 20px;

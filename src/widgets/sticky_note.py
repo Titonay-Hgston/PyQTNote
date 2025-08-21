@@ -23,16 +23,24 @@ class StickyNote(QWidget):
         
         # 移除setSizeGripEnabled，将在布局中添加QSizeGrip控件来实现拉伸功能
 
-        # 设置默认颜色
-        default_color = QColor(135, 206, 235, 255)  # 天蓝色，完全不透明
+        # 设置默认主题颜色
+        default_color = QColor(153, 204, 255, 200)  # 宁静蓝半透明主题
         self.bg_color = color if color else default_color
-        # 添加圆角效果
+        
+        # 根据背景颜色调整字体颜色
+        # 计算背景颜色的亮度
+        brightness = (self.bg_color.red() * 299 + self.bg_color.green() * 587 + self.bg_color.blue() * 114) / 1000
+        
+        # 如果背景较暗，使用白色字体；否则使用黑色字体
+        font_color = "white" if brightness < 128 else "black"
+        
+        # 添加圆角效果和字体颜色
         self.setStyleSheet(f"background-color: rgba{self.bg_color.getRgb()}; border-radius: 15px;")
 
         # 创建待办事项列表
         self.todo_list = QListWidget()
-        self.todo_list.setStyleSheet("border: none; padding: 10px; color: white;")
-        self.todo_list.setFont(QFont("SimHei", 14))
+        self.todo_list.setStyleSheet(f"border: none; padding: 10px; color: {font_color};")
+        self.todo_list.setFont(QFont("Times New Roman", 14))
         # 移除滚动条
         self.todo_list.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.todo_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -44,8 +52,8 @@ class StickyNote(QWidget):
         # 连接点击信号，实现点击已选中项取消选中
         self.todo_list.clicked.connect(self.handle_item_click)
         self.done_list.clicked.connect(self.handle_item_click)
-        self.done_list.setStyleSheet("border: none; padding: 10px; color: white;")
-        self.done_list.setFont(QFont("SimHei", 14))
+        self.done_list.setStyleSheet(f"border: none; padding: 10px; color: {font_color};")
+        self.done_list.setFont(QFont("Times New Roman", 14))
         # 移除滚动条
         self.done_list.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.done_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -57,14 +65,14 @@ class StickyNote(QWidget):
 
         # 创建输入框和按钮
         self.input_field = QLineEdit()
-        self.input_field.setFont(QFont("SimHei", 14))
-        self.input_field.setStyleSheet("border: none; padding: 10px; color: white; background-color: rgba(255, 255, 255, 30); border-radius: 5px;")
+        self.input_field.setFont(QFont("Times New Roman", 14))
+        self.input_field.setStyleSheet(f"border: none; padding: 10px; color: {font_color}; background-color: rgba(255, 255, 255, 30); border-radius: 5px;")
         self.input_field.hide()  # 默认隐藏输入框
         
         self.add_button = QPushButton()
         self.add_button.setIcon(QIcon('src/resources/add.svg'))
         self.add_button.setIconSize(QSize(24, 24))
-        self.add_button.setFont(QFont("SimHei", 14))
+        self.add_button.setFont(QFont("Times New Roman", 14))
         self.add_button.setStyleSheet("border: none; padding: 10px; background-color: rgba(255, 255, 255, 30); border-radius: 5px;")
         self.add_button.clicked.connect(self.add_todo)
         self.add_button.hide()  # 默认隐藏添加按钮
@@ -72,20 +80,20 @@ class StickyNote(QWidget):
         self.delete_button = QPushButton()
         self.delete_button.setIcon(QIcon('src/resources/delete.svg'))
         self.delete_button.setIconSize(QSize(24, 24))
-        self.delete_button.setFont(QFont("SimHei", 14))
+        self.delete_button.setFont(QFont("Times New Roman", 14))
         self.delete_button.setStyleSheet("border: none; padding: 10px; background-color: rgba(255, 255, 255, 30); border-radius: 5px;")
         self.delete_button.clicked.connect(self.delete_todo)
         self.delete_button.hide()  # 默认隐藏删除按钮
 
         # 创建界面切换按钮
         self.switch_todo_button = QPushButton("Todo")
-        self.switch_todo_button.setFont(QFont("SimHei", 12))
+        self.switch_todo_button.setFont(QFont("Times New Roman", 12))
         self.switch_todo_button.setStyleSheet("border: none; padding: 10px; background-color: rgba(255, 255, 255, 30); border-radius: 5px;")
         self.switch_todo_button.clicked.connect(self.show_todo_interface)
         self.switch_todo_button.hide()  # 默认隐藏界面切换按钮
         
         self.switch_done_button = QPushButton("Done")
-        self.switch_done_button.setFont(QFont("SimHei", 12))
+        self.switch_done_button.setFont(QFont("Times New Roman", 12))
         self.switch_done_button.setStyleSheet("border: none; padding: 10px; background-color: rgba(255, 255, 255, 30); border-radius: 5px;")
         self.switch_done_button.clicked.connect(self.show_done_interface)
         self.switch_done_button.hide()  # 默认隐藏界面切换按钮
@@ -149,6 +157,7 @@ class StickyNote(QWidget):
                 border: 1px solid #ccc;
                 border-radius: 8px;
                 padding: 5px;
+                font-size: 18px;  /* 设置字体大小为18px */
             }
             QMenu::item {
                 padding: 6px 20px;
@@ -169,52 +178,94 @@ class StickyNote(QWidget):
             }
         """)
         
-        # 颜色子菜单
-        color_menu = menu.addMenu("更换颜色")
+        # 预设主题菜单
+        theme_menu = menu.addMenu("预设主题")
         
-        yellow_action = QAction("黄色", self)
-        yellow_action.triggered.connect(lambda: self.change_color(QColor(255, 255, 153)))
-        color_menu.addAction(yellow_action)
+        # 不透明主题
+        opaque_menu = theme_menu.addMenu("不透明主题")
         
-        green_action = QAction("绿色", self)
-        green_action.triggered.connect(lambda: self.change_color(QColor(153, 255, 153)))
-        color_menu.addAction(green_action)
+        # 定义不透明主题
+        themes_opaque = {
+            "清新薄荷": QColor(153, 255, 204, 255),
+            "温暖橙色": QColor(255, 204, 153, 255),
+            "宁静蓝": QColor(153, 204, 255, 255),
+            "浪漫紫": QColor(204, 153, 255, 255),
+            "优雅灰": QColor(204, 204, 204, 255),
+            "活力红": QColor(255, 102, 102, 255),
+            "阳光黄": QColor(255, 255, 102, 255),
+            "森林绿": QColor(102, 204, 102, 255),
+            "天空蓝": QColor(102, 204, 255, 255),
+            "星空灰": QColor(51, 51, 51, 255)
+        }
         
-        blue_action = QAction("蓝色", self)
-        blue_action.triggered.connect(lambda: self.change_color(QColor(153, 255, 255)))
-        color_menu.addAction(blue_action)
+        for name, color in themes_opaque.items():
+            action = QAction(name, self)
+            action.triggered.connect(lambda checked, c=color: self.change_theme(c))
+            opaque_menu.addAction(action)
         
-        pink_action = QAction("粉色", self)
-        pink_action.triggered.connect(lambda: self.change_color(QColor(255, 153, 255)))
-        color_menu.addAction(pink_action)
+        # 半透明主题
+        semi_transparent_menu = theme_menu.addMenu("半透明主题")
         
-        # 添加自定义颜色选项
-        custom_color_action = QAction("自定义颜色", self)
-        custom_color_action.triggered.connect(self.choose_custom_color)
-        color_menu.addAction(custom_color_action)
+        # 定义半透明主题
+        themes_semi = {
+            "清新薄荷": QColor(153, 255, 204, 200),
+            "温暖橙色": QColor(255, 204, 153, 200),
+            "宁静蓝": QColor(153, 204, 255, 200),
+            "浪漫紫": QColor(204, 153, 255, 200),
+            "优雅灰": QColor(204, 204, 204, 200),
+            "活力红": QColor(255, 102, 102, 200),
+            "阳光黄": QColor(255, 255, 102, 200),
+            "森林绿": QColor(102, 204, 102, 200),
+            "天空蓝": QColor(102, 204, 255, 200),
+            "星空灰": QColor(51, 51, 51, 200)
+        }
         
-        # 添加分隔符
-        menu.addSeparator()
+        for name, color in themes_semi.items():
+            action = QAction(name, self)
+            action.triggered.connect(lambda checked, c=color: self.change_theme(c))
+            semi_transparent_menu.addAction(action)
         
-        # 背景透明度菜单
-        transparency_menu = menu.addMenu("背景透明度")
+        # 透明主题
+        transparent_menu = theme_menu.addMenu("透明主题")
         
-        opaque_action = QAction("不透明", self)
-        opaque_action.triggered.connect(lambda: self.change_transparency(255))
-        transparency_menu.addAction(opaque_action)
+        # 定义透明主题
+        themes_transparent = {
+            "清新薄荷": QColor(153, 255, 204, 150),
+            "温暖橙色": QColor(255, 204, 153, 150),
+            "宁静蓝": QColor(153, 204, 255, 150),
+            "浪漫紫": QColor(204, 153, 255, 150),
+            "优雅灰": QColor(204, 204, 204, 150),
+            "活力红": QColor(255, 102, 102, 150),
+            "阳光黄": QColor(255, 255, 102, 150),
+            "森林绿": QColor(102, 204, 102, 150),
+            "天空蓝": QColor(102, 204, 255, 150),
+            "星空灰": QColor(51, 51, 51, 150)
+        }
         
-        semi_transparent_action = QAction("半透明", self)
-        semi_transparent_action.triggered.connect(lambda: self.change_transparency(200))
-        transparency_menu.addAction(semi_transparent_action)
+        for name, color in themes_transparent.items():
+            action = QAction(name, self)
+            action.triggered.connect(lambda checked, c=color: self.change_theme(c))
+            transparent_menu.addAction(action)
         
-        transparent_action = QAction("透明", self)
-        transparent_action.triggered.connect(lambda: self.change_transparency(150))
-        transparency_menu.addAction(transparent_action)
-        
-        # 添加自定义透明度选项
-        custom_transparency_action = QAction("自定义透明度", self)
-        custom_transparency_action.triggered.connect(self.choose_custom_transparency)
-        transparency_menu.addAction(custom_transparency_action)
+        # 移除背景透明度菜单
+        # transparency_menu = menu.addMenu("背景透明度")
+        # 
+        # opaque_action = QAction("不透明", self)
+        # opaque_action.triggered.connect(lambda: self.change_transparency(255))
+        # transparency_menu.addAction(opaque_action)
+        # 
+        # semi_transparent_action = QAction("半透明", self)
+        # semi_transparent_action.triggered.connect(lambda: self.change_transparency(200))
+        # transparency_menu.addAction(semi_transparent_action)
+        # 
+        # transparent_action = QAction("透明", self)
+        # transparent_action.triggered.connect(lambda: self.change_transparency(150))
+        # transparency_menu.addAction(transparent_action)
+        # 
+        # # 移除自定义透明度选项
+        # # custom_transparency_action = QAction("自定义透明度", self)
+        # # custom_transparency_action.triggered.connect(self.choose_custom_transparency)
+        # # transparency_menu.addAction(custom_transparency_action)
         
         # 添加分隔符
         menu.addSeparator()
@@ -248,48 +299,38 @@ class StickyNote(QWidget):
         # 字体设置
         font_menu = menu.addMenu("字体")
         
+        # 字体样式子菜单
+        font_style_menu = font_menu.addMenu("样式")
+        font_style_menu.setTearOffEnabled(True)  # 允许菜单撕下查看
+        
+        # 字体样式子菜单
+        from PyQt5.QtGui import QFontDatabase
+        db = QFontDatabase()
+        font_styles = db.families()
+        
+        for font_name in font_styles:
+            font_action = QAction(font_name, self)
+            font_action.triggered.connect(lambda checked, f=font_name: self.set_font_style(f))
+            font_style_menu.addAction(font_action)
+        
         # 字体大小子菜单
         font_size_menu = font_menu.addMenu("大小")
         
         font_small_action = QAction("小", self)
-        font_small_action.triggered.connect(lambda: self.set_font_size(10))
+        font_small_action.triggered.connect(lambda: self.set_font_size_point(10))
         font_size_menu.addAction(font_small_action)
         
         font_medium_action = QAction("中", self)
-        font_medium_action.triggered.connect(lambda: self.set_font_size(12))
+        font_medium_action.triggered.connect(lambda: self.set_font_size_point(12))
         font_size_menu.addAction(font_medium_action)
         
         font_large_action = QAction("大", self)
-        font_large_action.triggered.connect(lambda: self.set_font_size(14))
+        font_large_action.triggered.connect(lambda: self.set_font_size_point(14))
         font_size_menu.addAction(font_large_action)
         
         font_xlarge_action = QAction("超大", self)
-        font_xlarge_action.triggered.connect(lambda: self.set_font_size(16))
+        font_xlarge_action.triggered.connect(lambda: self.set_font_size_point(16))
         font_size_menu.addAction(font_xlarge_action)
-        
-        # 字体颜色子菜单
-        font_color_menu = font_menu.addMenu("颜色")
-        
-        font_black_action = QAction("黑色", self)
-        font_black_action.triggered.connect(lambda: self.set_font_color(QColor(0, 0, 0)))
-        font_color_menu.addAction(font_black_action)
-        
-        font_red_action = QAction("红色", self)
-        font_red_action.triggered.connect(lambda: self.set_font_color(QColor(255, 0, 0)))
-        font_color_menu.addAction(font_red_action)
-        
-        font_green_action = QAction("绿色", self)
-        font_green_action.triggered.connect(lambda: self.set_font_color(QColor(0, 255, 0)))
-        font_color_menu.addAction(font_green_action)
-        
-        font_blue_action = QAction("蓝色", self)
-        font_blue_action.triggered.connect(lambda: self.set_font_color(QColor(0, 0, 255)))
-        font_color_menu.addAction(font_blue_action)
-        
-        # 添加自定义颜色选项
-        font_custom_color_action = QAction("自定义颜色", self)
-        font_custom_color_action.triggered.connect(self.choose_custom_font_color)
-        font_color_menu.addAction(font_custom_color_action)
         
         # 添加分隔符
         menu.addSeparator()
@@ -371,34 +412,66 @@ class StickyNote(QWidget):
     def mousePressEvent(self, event):
         """鼠标按下事件，用于拖动窗口和取消选中状态"""
         if event.button() == Qt.LeftButton:
+            # 获取点击位置相对于窗口的坐标
+            local_pos = event.pos()
+            
+            # 检查点击是否在输入框、按钮等编辑控件上
+            clicked_on_input = self.input_field.geometry().contains(local_pos)
+            clicked_on_add = self.add_button.geometry().contains(local_pos)
+            clicked_on_delete = self.delete_button.geometry().contains(local_pos)
+            
             # 检查点击是否在todo_list或done_list内部
-            clicked_on_todo = self.todo_list.geometry().contains(event.pos())
-            clicked_on_done = self.done_list.geometry().contains(event.pos())
+            clicked_on_todo = self.todo_list.geometry().contains(local_pos)
+            clicked_on_done = self.done_list.geometry().contains(local_pos)
             
-            # 如果点击在列表外部，取消所有选中状态
+            # 获取列表中被点击的项
+            item_in_todo = self.todo_list.itemAt(local_pos) if clicked_on_todo else None
+            item_in_done = self.done_list.itemAt(local_pos) if clicked_on_done else None
+            
+            # 如果点击在列表项上，则不执行拖动
+            if item_in_todo is not None or item_in_done is not None:
+                # 如果点击的是列表项，则调用父类的mousePressEvent来处理选中等逻辑
+                super().mousePressEvent(event)
+                return
+
+            # 如果在编辑模式下，并且点击在编辑控件上，则不执行拖动
+            if self.edit_mode and (clicked_on_input or clicked_on_add or clicked_on_delete):
+                # 点击在编辑控件上，不处理拖动，让控件自己处理事件
+                super().mousePressEvent(event)
+                return
+            
+            # 如果点击在列表的空白区域（列表可见但点击处无item），取消选中并允许拖动
+            if (clicked_on_todo and item_in_todo is None) or (clicked_on_done and item_in_done is None):
+                if clicked_on_todo:
+                    self.todo_list.clearSelection()
+                    self.todo_list.setCurrentItem(None)
+                if clicked_on_done:
+                    self.done_list.clearSelection()
+                    self.done_list.setCurrentItem(None)
+                # 执行拖动
+                self.dragging = True
+                self.drag_position = event.globalPos() - self.frameGeometry().topLeft()
+                event.accept()
+                return
+            
+            # 如果点击在窗口主体（非列表区域，非编辑控件区域），则执行拖动
+            # 这包括了非编辑模式下的大部分区域，以及编辑模式下列表和编辑控件之外的区域
             if not clicked_on_todo and not clicked_on_done:
-                self.todo_list.clearSelection()
-                self.todo_list.setCurrentItem(None)
-                self.done_list.clearSelection()
-                self.done_list.setCurrentItem(None)
-            
-            # 判断是否点击在列表内但没有 item 的空白区域
-            if clicked_on_todo and self.todo_list.itemAt(event.pos()) is None:
-                self.todo_list.clearSelection()
-                self.todo_list.setCurrentItem(None)
-            elif clicked_on_done and self.done_list.itemAt(event.pos()) is None:
-                self.done_list.clearSelection()
-                self.done_list.setCurrentItem(None)
-            
-            # 非编辑状态下仍然可以拖动窗口，但不处理列表选中
-            
-            # 执行拖动
-            self.dragging = True
-            self.drag_position = event.globalPos() - self.frameGeometry().topLeft()
-            event.accept()
-        else:
-            # 处理其他鼠标按键，确保选中状态可以取消
-            super().mousePressEvent(event)
+                # 如果在非编辑模式下，或者在编辑模式下但点击不在编辑控件上
+                if not self.edit_mode or not (clicked_on_input or clicked_on_add or clicked_on_delete):
+                    # 取消所有选中状态
+                    self.todo_list.clearSelection()
+                    self.todo_list.setCurrentItem(None)
+                    self.done_list.clearSelection()
+                    self.done_list.setCurrentItem(None)
+                    # 执行拖动
+                    self.dragging = True
+                    self.drag_position = event.globalPos() - self.frameGeometry().topLeft()
+                    event.accept()
+                    return
+        
+        # 处理其他鼠标按键或未被上述条件捕获的事件
+        super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event):
         """鼠标移动事件，用于拖动窗口"""
@@ -406,21 +479,69 @@ class StickyNote(QWidget):
             # 处理窗口拖动
             self.move(event.globalPos() - self.drag_position)
             event.accept()
+        else:
+            super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
         """鼠标释放事件，结束拖动"""
         self.dragging = False
+        super().mouseReleaseEvent(event)
+
+    def change_theme(self, color):
+        """切换主题颜色"""
+        # 更新主题颜色
+        self.theme_color = color
+        
+        # 根据背景颜色设置不同的字体颜色
+        # 使用HSV色彩空间来决定字体颜色，以获得更好的视觉效果
+        hue = color.hue()
+        saturation = color.saturation()
+        value = color.value()
+        
+        # 根据背景颜色的色调选择互补色作为字体颜色
+        if saturation > 50:  # 饱和度较高的颜色
+            # 使用互补色
+            complementary_hue = (hue + 180) % 360
+            font_color = QColor.fromHsv(complementary_hue, 255, 255)
+        else:  # 饱和度较低或灰色系
+            # 根据亮度选择黑白灰
+            if value > 180:  # 很亮的颜色
+                font_color = QColor(51, 51, 51)  # 深灰
+            elif value < 75:  # 很暗的颜色
+                font_color = QColor(255, 255, 255)  # 白色
+            else:  # 中等亮度
+                if value > 127:
+                    font_color = QColor(0, 0, 0)  # 黑色
+                else:
+                    font_color = QColor(255, 255, 255)  # 白色
+        
+        # 应用样式表
+        self.setStyleSheet(f"""
+            QWidget {{
+                background-color: rgba({color.red()}, {color.green()}, {color.blue()}, {color.alpha()});
+                border-radius: 10px;
+            }}
+        """)
+        
+        # 更新列表和输入框的样式
+        self.todo_list.setStyleSheet(f"border: none; padding: 10px; color: {font_color.name()};")
+        self.done_list.setStyleSheet(f"border: none; padding: 10px; color: {font_color.name()};")
+        self.input_field.setStyleSheet(f"border: none; padding: 10px; color: {font_color.name()}; background-color: rgba(255, 255, 255, 30); border-radius: 5px;")
+        
+        # 更新按钮样式
+        button_style = f"border: none; padding: 10px; color: {font_color.name()}; background-color: rgba(255, 255, 255, 30); border-radius: 5px;"
+        self.add_button.setStyleSheet(button_style)
+        self.delete_button.setStyleSheet(button_style)
+        self.switch_todo_button.setStyleSheet(button_style)
+        self.switch_done_button.setStyleSheet(button_style)
 
     def change_color(self, color):
-        """改变便签颜色"""
-        self.bg_color = color
-        self.setStyleSheet(f"background-color: rgba{self.bg_color.getRgb()}; border-radius: 15px;")
+        """改变便签颜色（保留以保持向后兼容）"""
+        self.change_theme(color)
 
     def choose_custom_color(self):
-        """选择自定义颜色"""
-        color = QColorDialog.getColor(self.bg_color, self, "选择颜色")
-        if color.isValid():
-            self.change_color(color)
+        """选择自定义颜色（已移除功能）"""
+        pass
 
     def new_note(self):
         """新建一个便签"""
@@ -509,12 +630,51 @@ class StickyNote(QWidget):
         dialog.setLayout(layout)
         dialog.exec_()
 
-    def set_font_size(self, size):
+    def set_font_style(self, font_name):
+        """设置字体样式"""
+        # 设置待办事项列表的字体样式
+        font = self.todo_list.font()
+        font.setFamily(font_name)
+        self.todo_list.setFont(font)
+        
+        # 设置已完成事项列表的字体样式
+        font = self.done_list.font()
+        font.setFamily(font_name)
+        self.done_list.setFont(font)
+        
+        # 设置输入框的字体样式
+        font = self.input_field.font()
+        font.setFamily(font_name)
+        self.input_field.setFont(font)
+        
+        # 设置按钮的字体样式
+        font = self.add_button.font()
+        font.setFamily(font_name)
+        self.add_button.setFont(font)
+        
+        font = self.delete_button.font()
+        font.setFamily(font_name)
+        self.delete_button.setFont(font)
+        
+        font = self.switch_todo_button.font()
+        font.setFamily(font_name)
+        self.switch_todo_button.setFont(font)
+        
+        font = self.switch_done_button.font()
+        font.setFamily(font_name)
+        self.switch_done_button.setFont(font)
+        
+    def set_font_size_point(self, size):
         """设置字体大小"""
         # 设置待办事项列表的字体大小
         font = self.todo_list.font()
         font.setPointSize(size)
         self.todo_list.setFont(font)
+        
+        # 设置已完成事项列表的字体大小
+        font = self.done_list.font()
+        font.setPointSize(size)
+        self.done_list.setFont(font)
         
         # 设置输入框的字体大小
         font = self.input_field.font()
@@ -530,23 +690,21 @@ class StickyNote(QWidget):
         font.setPointSize(size)
         self.delete_button.setFont(font)
         
+        font = self.switch_todo_button.font()
+        font.setPointSize(size)
+        self.switch_todo_button.setFont(font)
+        
+        font = self.switch_done_button.font()
+        font.setPointSize(size)
+        self.switch_done_button.setFont(font)
+        
     def set_font_color(self, color):
-        """设置字体颜色"""
-        # 使用样式表设置待办事项列表的字体颜色，保持白色背景下的可读性
-        self.todo_list.setStyleSheet(f"border: none; padding: 10px; color: {color.name()};")
-        self.done_list.setStyleSheet(f"border: none; padding: 10px; color: {color.name()};")
-        
-        # 设置输入框的字体颜色和样式，保持与列表项一致
-        self.input_field.setStyleSheet(f"border: none; padding: 10px; color: {color.name()}; background-color: rgba(255, 255, 255, 30); border-radius: 5px;")
-        
-        # 保存字体颜色以便后续使用
-        self.font_color = color
+        """设置字体颜色（已移除功能）"""
+        pass
 
     def choose_custom_font_color(self):
-        """选择自定义字体颜色"""
-        color = QColorDialog.getColor()
-        if color.isValid():
-            self.set_font_color(color)
+        """选择自定义字体颜色（已移除功能）"""
+        pass
             
     def closeEvent(self, event):
         """重写关闭事件，使窗口关闭时最小化到系统托盘"""
